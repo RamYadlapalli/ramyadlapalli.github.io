@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Building Shared Agent Memory: From Hosted MCP to Lean Git Storage (Part 1) — Ram Yadlapalli</title>
+  <meta name="description" content="Case study on building shared agent memory across Meta Muse and Grok Bot, from hosted MCP validation to a zero-cost lean Git architecture." />
+  <style>
+    :root { --bg: #faf9f6; --ink: #1a1917; --muted: #6b6862; --rule: #e4e1da; --accent: #1d4ed8; --surface: #f2f0ea; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; background: var(--bg); color: var(--ink); line-height: 1.7; font-size: 16px; -webkit-font-smoothing: antialiased; }
+    .container { max-width: 720px; margin: 0 auto; padding: 56px 24px 96px; }
+    nav { display: flex; justify-content: space-between; align-items: center; padding-bottom: 40px; font-size: 14px; }
+    nav a { color: var(--muted); text-decoration: none; }
+    nav a:hover { color: var(--ink); }
+    .tag { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; color: var(--accent); margin-bottom: 12px; }
+    h1 { font-family: 'Newsreader', Georgia, serif; font-weight: 400; font-size: 38px; line-height: 1.15; letter-spacing: -0.02em; margin-bottom: 24px; }
+    h2 { font-family: 'Newsreader', Georgia, serif; font-weight: 400; font-size: 25px; margin-bottom: 14px; letter-spacing: -0.01em; }
+    section { padding: 28px 0; border-top: 1px solid var(--rule); }
+    p { margin-bottom: 14px; }
+    ul { padding-left: 20px; margin-bottom: 14px; }
+    li { margin-bottom: 8px; }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 14px; background: var(--surface); padding: 2px 6px; border-radius: 4px; }
+    footer { padding-top: 40px; border-top: 1px solid var(--rule); font-size: 14px; color: var(--muted); }
+    footer a { color: var(--ink); text-decoration: none; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <nav>
+      <a href="../">← Ram Yadlapalli</a>
+      <a href="../#work">All case studies</a>
+    </nav>
+
+    <p class="tag">AI Systems and Workflow Engineering</p>
+    <h1>Building Shared Agent Memory: From Hosted MCP to Lean Git Storage (Part 1)</h1>
+
+    <section>
+      <h2>Problem</h2>
+      <p>Splitting daily product, engineering, and personal tasks across Meta Muse and Grok Bot exposed two bottlenecks. Each vendor isolates its conversational memory, and files generated inside one agent workspace are not accessible to the other. Carrying state across tools required manually exporting Markdown summaries and uploading documents between sessions.</p>
+    </section>
+
+    <section>
+      <h2>Exploration and Solution</h2>
+      <ul>
+        <li><strong>Phase 1 (Hosted MCP Validation):</strong> Connected both agents to Supermemory over MCP (<code>https://mcp.supermemory.ai/mcp</code>) using OAuth. Validated seamless recall across agents in under five minutes, but hit the free credit limit after 10 minutes of active testing.</li>
+        <li><strong>Phase 2 (Zero Cost Lean Git Architecture):</strong> Migrated both context and working files into a private GitHub repository separated into <code>memory/PROFILE.md</code>, <code>memory/HANDOFF.md</code>, and a dedicated <code>docs/</code> directory. Implemented progressive disclosure so agents load roughly 1,000 tokens of baseline memory at session start while lazy loading documents only on demand, paired with rolling window pruning to keep token usage flat.</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>Tradeoffs Evaluated</h2>
+      <ul>
+        <li><strong>Gained:</strong> Zero subscription cost, predictable token overhead via rolling window pruning, full Git commit history with diffs and rollbacks, and unified storage for both notes and generated files.</li>
+        <li><strong>Traded Off:</strong> Replaced automated semantic vector retrieval and graph fact expiration with explicit file routing and prompt cleanup rules.</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>Next Phase</h2>
+      <p>Using this Git architecture as a baseline while deploying full infrastructure for <strong>Hindsight</strong> in Part 2 to evaluate hybrid vector and temporal knowledge graph retrieval in production workflows.</p>
+    </section>
+
+    <footer>
+      <a href="../">← Back to Ram Yadlapalli</a>
+    </footer>
+  </div>
+</body>
+</html>
