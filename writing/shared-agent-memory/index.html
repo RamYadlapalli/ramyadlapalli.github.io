@@ -11,6 +11,9 @@
 <meta property="og:title" content="Building Shared Agent Memory: From Hosted MCP to Lean Git Storage (Part 1)">
 <meta property="og:description" content="Splitting daily work across Meta Muse and Grok Bot without another subscription. Moving from hosted MCP memory to a lean private GitHub repo with progressive disclosure and rolling session handoffs.">
 <meta property="og:url" content="https://ramyadlapalli.github.io/writing/shared-agent-memory/">
+<meta property="og:image" content="https://ramyadlapalli.github.io/writing/shared-agent-memory/images/shared-agent-memory-cover.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://ramyadlapalli.github.io/writing/shared-agent-memory/images/shared-agent-memory-cover.jpg">
 <meta name="color-scheme" content="light">
 <style>
   :root{color-scheme:light;--bg:#fff;--ink:#111;--dim:#555;--faint:#595959;--line:#e5e5e5;--acc:#0645ad;--code:#f6f6f6;--diag:#fafafa}
@@ -46,6 +49,10 @@
   .diagram{background:var(--diag);border:1px solid var(--line);border-radius:8px;padding:16px;margin:0 0 18px;overflow-x:auto;text-align:center}
   .diagram pre.mermaid{background:none;border:none;padding:0;margin:0;font-size:14px;line-height:1.4;overflow-x:auto}
   .diagram svg{max-width:none;height:auto}
+  figure.fig{margin:0 0 22px}
+  figure.fig img,.cover img{display:block;max-width:100%;height:auto;border-radius:8px;border:1px solid var(--line)}
+  .cover{margin:0 0 28px}
+  figcaption{color:var(--dim);font-size:14.5px;margin-top:8px;line-height:1.5}
   footer.site{border-top:1px solid var(--line);margin-top:48px;padding-top:20px;color:var(--dim);font-size:15px}
   footer.site a{color:var(--acc);text-decoration:none}
 </style>
@@ -60,14 +67,18 @@
   <h1>Building Shared Agent Memory: From Hosted MCP to Lean Git Storage (Part 1)</h1>
   <p class="byline">Ram Yadlapalli · AI Systems and Workflow Engineering · December 2026</p>
 
+  <p class="cover"><img src="images/shared-agent-memory-cover.jpg" width="1376" height="550" alt="Cover graphic titled Sharing Agent Memory in Git for zero dollars, with Meta Muse and Grok Bot, about 1,000 tokens per session, and a folder tree showing a memory folder with PROFILE and HANDOFF files plus a docs folder"></p>
+
   <article>
 <h2 id="problem">Problem</h2>
 <p>Splitting daily product, engineering, and personal tasks across Meta Muse and Grok Bot exposed two bottlenecks. Each vendor isolates its conversational memory, and files generated inside one agent workspace are not accessible to the other. Carrying state across tools required manually exporting Markdown summaries and uploading documents between sessions.</p>
+<figure class="fig"><img src="images/before-after-manual-handoff-vs-shared-git-repo.jpg" width="1600" height="893" loading="lazy" alt="Diagram comparing before and after. Before, a context file is exported from Meta Muse, downloaded and uploaded by hand to Grok Bot, causing bloated logs and out of sync files. After, Meta Muse and Grok Bot both sync through GitHub with a shared private Git repo holding memory and docs folders"><figcaption>Before and after: manual handoffs between agents versus one shared private Git repo.</figcaption></figure>
 <h2 id="exploration-and-solution">Exploration and Solution</h2>
 <ul>
 <li><strong>Phase 1 (Hosted MCP Validation):</strong> Connected both agents to Supermemory over MCP (<code>https://mcp.supermemory.ai/mcp</code>) using OAuth. Validated seamless recall across agents in under five minutes, but hit the free credit limit after 10 minutes of active testing.</li>
 <li><strong>Phase 2 (Zero Cost Lean Git Architecture):</strong> Migrated both context and working files into a private GitHub repository separated into <code>memory/PROFILE.md</code>, <code>memory/HANDOFF.md</code>, and a dedicated <code>docs/</code> directory. Implemented progressive disclosure so agents load roughly 1,000 tokens of baseline memory at session start while lazy loading documents only on demand, paired with rolling window pruning to keep token usage flat.</li>
 </ul>
+<figure class="fig"><img src="images/progressive-disclosure-rolling-window.jpg" width="1376" height="768" loading="lazy" alt="Three step flow diagram of progressive disclosure and a rolling window. Step 1 session start loads PROFILE and HANDOFF files, about 1,000 tokens or under 1 percent of context. Step 2 active task lazy loads the docs folder only on demand. Step 3 session wrap up commits to Git and prunes the oldest entry with a cap of 5 to 8 sessions"><figcaption>The session loop: load two small files, pull docs only when needed, commit and prune at the end.</figcaption></figure>
 <h2 id="tradeoffs-evaluated">Tradeoffs Evaluated</h2>
 <ul>
 <li><strong>Gained:</strong> Zero subscription cost, predictable token overhead via rolling window pruning, full Git commit history with diffs and rollbacks, and unified storage for both notes and generated files.</li>
