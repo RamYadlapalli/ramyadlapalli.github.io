@@ -4,71 +4,189 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Ram Yadlapalli</title>
-<meta name="description" content="Writing by Ram Yadlapalli. Curious engineer. Accidental leader. In love with Computer Use.">
-<meta name="author" content="Ram Yadlapalli">
+<meta name="description" content="Curious engineer. Accidental leader. In love with Computer Use.">
 <link rel="canonical" href="https://ramyadlapalli.github.io/">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Ram Yadlapalli">
-<meta property="og:description" content="Writing by Ram Yadlapalli. Curious engineer. Accidental leader. In love with Computer Use.">
+<meta property="og:description" content="Curious engineer. Accidental leader. In love with Computer Use.">
 <meta property="og:url" content="https://ramyadlapalli.github.io/">
-<meta property="og:image" content="https://ramyadlapalli.github.io/ram-yadlapalli.jpg">
 <meta name="twitter:card" content="summary">
 <meta name="color-scheme" content="light">
 <style>
-  :root{color-scheme:light;--bg:#fff;--ink:#111;--dim:#555;--faint:#595959;--line:#e5e5e5;--acc:#0645ad}
-  *{margin:0;padding:0;box-sizing:border-box}
-  body{background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;font-size:17px;line-height:1.65}
-  .wrap{max-width:720px;margin:0 auto;padding:28px 20px 72px}
-  header.site{display:flex;justify-content:space-between;align-items:baseline;gap:8px 16px;padding-bottom:18px;border-bottom:1px solid var(--line);margin-bottom:32px;flex-wrap:wrap}
-  header.site .name{font-weight:700;font-size:17px;color:var(--ink);text-decoration:none}
-  header.site nav{display:flex;flex-wrap:wrap;gap:8px 14px;font-size:14.5px}
-  header.site nav a{color:var(--dim);text-decoration:none}
-  header.site nav a:hover, header.site nav a[aria-current="page"]{color:var(--ink)}
-  header.site nav a[aria-current="page"]{font-weight:700}
-  a{color:var(--acc);text-decoration:none}
-  a:hover{text-decoration:underline}
-  footer{border-top:1px solid var(--line);margin-top:44px;padding-top:18px;color:var(--faint);font-size:14.5px}
-  h1{color:var(--dim);font-size:17px;font-weight:400;letter-spacing:0;margin-bottom:16px;line-height:1.65}
-  p{margin-bottom:14px}
-  .links{font-size:15.5px;margin-bottom:0}
-  .links a{color:var(--acc);text-decoration:none}
-  .links a:hover{text-decoration:underline}
-  .post{padding:22px 0;border-top:1px solid var(--line)}
-  .post:first-of-type{margin-top:28px}
-  .post .date{color:var(--faint);font-size:14.5px}
-  .post h3{font-size:21px;font-weight:800;margin:3px 0 6px}
-  .post h3 a{color:var(--ink);text-decoration:none}
-  .post h3 a:hover{color:var(--acc)}
-  .post p{color:var(--dim);margin-bottom:0}
+  :root {
+    --ink: #1c1c1c;
+    --mute: #737373;
+    --line: #c6c6c6;
+    --dot: #8a8a8a;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    background: #fff;
+    color: var(--ink);
+    font: 15px/1.55 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  main {
+    max-width: 34rem;
+    margin: 0 auto;
+    padding: 5.5rem 1.4rem 7rem;
+  }
+  .route {
+    display: block;
+    width: 13.5rem;
+    height: 2.4rem;
+    margin: 0 0 1.65rem;
+    overflow: visible;
+  }
+  .route path {
+    fill: none;
+    stroke: var(--line);
+    stroke-width: 1.15;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    animation: route-draw 9s ease-in-out infinite;
+  }
+  .route circle {
+    fill: var(--dot);
+    opacity: 0;
+    animation: route-stop 9s ease-in-out infinite;
+  }
+  .route circle:nth-child(2) { animation-delay: 0s; }
+  .route circle:nth-child(3) { animation-delay: .7s; }
+  .route circle:nth-child(4) { animation-delay: 1.4s; }
+  .route circle:nth-child(5) { animation-delay: 2.1s; }
+  .route circle:nth-child(6) { animation-delay: 2.8s; }
+  @keyframes route-draw {
+    0% { stroke-dashoffset: 1; }
+    32% { stroke-dashoffset: 0; }
+    78% { stroke-dashoffset: 0; }
+    100% { stroke-dashoffset: 1; }
+  }
+  @keyframes route-stop {
+    0%, 3% { opacity: 0; }
+    10%, 78% { opacity: 1; }
+    100% { opacity: 0; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .route path {
+      animation: none;
+      stroke-dashoffset: 0;
+    }
+    .route circle {
+      animation: none;
+      opacity: 1;
+    }
+  }
+  h1 {
+    font-size: 1.35rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    margin: 0 0 .45rem;
+  }
+  .intro {
+    margin: 0 0 3.4rem;
+    color: var(--ink);
+    font-weight: 400;
+  }
+  section { margin: 0 0 3.1rem; }
+  h2 {
+    font-size: 15px;
+    font-weight: 600;
+    margin: 0 0 .85rem;
+  }
+  ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  li {
+    margin: 0 0 .7rem;
+  }
+  li:last-child { margin-bottom: 0; }
+  .row .when, .note {
+    display: block;
+    color: var(--mute);
+    font-size: 14px;
+  }
+  a {
+    color: inherit;
+    text-decoration-color: #bdbdbd;
+    text-underline-offset: 3px;
+  }
+  a:hover { text-decoration-color: var(--ink); }
+  a:focus-visible {
+    outline: 2px solid var(--ink);
+    outline-offset: 3px;
+  }
 </style>
 </head>
 <body>
-<div class="wrap">
+<main>
+  <svg class="route" viewBox="0 0 216 38" aria-hidden="true" focusable="false">
+    <path pathLength="1" d="M8 26 C28 26 36 10 54 10 C72 10 80 28 98 28 C116 28 126 8 148 8 C170 8 180 24 208 24"/>
+    <circle cx="8" cy="26" r="2.1"/>
+    <circle cx="54" cy="10" r="2.1"/>
+    <circle cx="98" cy="28" r="2.1"/>
+    <circle cx="148" cy="8" r="2.1"/>
+    <circle cx="208" cy="24" r="2.1"/>
+  </svg>
 
-  <header class="site">
-    <a class="name" href="./">Ram Yadlapalli</a>
-    <nav><a href="./" aria-current="page">Home</a><a href="about/">About</a><a href="ask/">Ask</a></nav>
-  </header>
+  <h1>Ram Yadlapalli</h1>
+  <p class="intro">Curious engineer. Accidental leader. In love with Computer Use.</p>
 
-  <h1>Curious engineer. Accidental leader. In love with Computer Use.</h1>
+  <section>
+    <h2>Work</h2>
+    <ul>
+      <li class="row">
+        <span>Vice President of Product Development and Engineering, Optym</span>
+        <span class="when">January 2026 to present</span>
+      </li>
+      <li class="row">
+        <span>Senior Software Engineer, MAQ Software</span>
+        <span class="when">March 2014 to January 2017</span>
+      </li>
+      <li class="row">
+        <span>Software Development Engineer, MAQ Software</span>
+        <span class="when">December 2011 to March 2014</span>
+      </li>
+      <li class="row">
+        <span>Associate Software Engineer, Teleparadigm Networks</span>
+        <span class="when">August 2011 to November 2011</span>
+      </li>
+    </ul>
+  </section>
 
-  <p>I write about my experiments and experience while building and using software.</p>
+  <section>
+    <h2>Writing</h2>
+    <ul>
+      <li>
+        <div class="row">
+          <a href="writing/shared-agent-memory/">Building Shared Agent Memory: From Hosted MCP to Lean Git Storage (Part 1)</a>
+          <span class="when">December 2026</span>
+        </div>
+        <div class="note">Shared memory for coding agents</div>
+      </li>
+      <li>
+        <div class="row">
+          <a href="mcp-server/">How We Built an MCP Server on Our Existing APIs</a>
+          <span class="when">November 2026</span>
+        </div>
+        <div class="note">An MCP server on existing APIs</div>
+      </li>
+    </ul>
+  </section>
 
-  <p class="links"><a href="about/">About</a> &nbsp;&middot;&nbsp; <a href="mailto:rambabu.1990@gmail.com">Email</a> &nbsp;&middot;&nbsp; <a href="https://www.linkedin.com/in/rambabu-yadlapalli" target="_blank" rel="noopener">LinkedIn</a> &nbsp;&middot;&nbsp; <a href="https://github.com/RamYadlapalli" target="_blank" rel="noopener">GitHub</a></p>
-
-  <div class="post">
-    <p class="date">December 2026</p>
-    <h3><a href="writing/shared-agent-memory/">Building Shared Agent Memory: From Hosted MCP to Lean Git Storage (Part 1)</a></h3>
-    <p>Splitting daily work across Meta Muse and Grok Bot. Moving from hosted MCP memory to a lean private GitHub repo, with files loaded only as needed and a rolling session handoff.</p>
-  </div>
-
-  <div class="post">
-    <p class="date">November 2026</p>
-    <h3><a href="mcp-server/">How We Built an MCP Server on Our Existing APIs</a></h3>
-    <p>A production MCP server built on the reporting APIs, identity provider, and Kubernetes cluster we already had. OAuth, multi tenancy, tool design, and taking slow queries from minutes to under a second.</p>
-  </div>
-
-  <footer>Ram Yadlapalli &middot; Dallas, Texas &middot; 2026</footer>
-</div>
+  <section>
+    <h2>Links</h2>
+    <ul>
+      <li><a href="https://x.com/ramyadlapalli" target="_blank" rel="noopener">X</a></li>
+      <li><a href="https://www.linkedin.com/in/rambabu-yadlapalli" target="_blank" rel="noopener">LinkedIn</a></li>
+      <li><a href="mailto:rambabu.1990@gmail.com">Email</a></li>
+    </ul>
+  </section>
+</main>
 </body>
 </html>
