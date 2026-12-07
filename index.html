@@ -133,6 +133,7 @@
     <div>He builds with coding agents and computer use.</div>
     <div><span class="prompt">&gt;</span>What has he written lately?</div>
     <div class="step"><span class="dot">&#9679;</span>searching writing/</div>
+    <div><a href="writing/shared-agent-memory-part-2/">Building Shared Agent Memory (Part 2)</a>, Dec 2026</div>
     <div><a href="writing/shared-agent-memory/">Building Shared Agent Memory</a>, Dec 2026</div>
     <div><a href="mcp-server/">How We Built an MCP Server on Our Existing APIs</a>, Nov 2026</div>
     <div><span class="prompt">&gt;</span><span class="cursor" aria-hidden="true"></span></div>
@@ -161,6 +162,13 @@
   <section>
     <h2>Writing</h2>
     <ul>
+      <li>
+        <div class="row">
+          <a href="writing/shared-agent-memory-part-2/">Building Shared Agent Memory: Self Hosting Hindsight Over MCP (Part 2)</a>
+          <span class="when">December 2026</span>
+        </div>
+        <div class="note">Self hosted Hindsight over MCP</div>
+      </li>
       <li>
         <div class="row">
           <a href="writing/shared-agent-memory/">Building Shared Agent Memory: From Hosted MCP to Lean Git Storage (Part 1)</a>
@@ -278,6 +286,14 @@
     if (my !== gen) return;
     p.cursor.remove();
     if (!(await step("searching writing/", my))) return;
+
+    var rec0 = document.createElement("div");
+    var a0 = document.createElement("a");
+    a0.href = "writing/shared-agent-memory-part-2/";
+    rec0.appendChild(a0);
+    term.appendChild(rec0);
+    if (!(await streamWords(a0, "Building Shared Agent Memory (Part 2)", 32, my))) return;
+    rec0.appendChild(document.createTextNode(", Dec 2026"));
 
     var rec1 = document.createElement("div");
     var a1 = document.createElement("a");
