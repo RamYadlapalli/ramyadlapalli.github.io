@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Building Shared Agent Memory: Self Hosting Hindsight Over MCP (Part 2) | Ram Yadlapalli</title>
-<meta name="description" content="Deploying self hosted Hindsight with Docker and Cloudflare Tunnel to give Meta Muse and Grok Bot hybrid vector and temporal graph memory.">
+<meta name="description" content="I ran Hindsight on my Mac with Docker and a Cloudflare Tunnel so Meta Muse and Grok Bot can share memory. Documents still live in Git.">
 <meta name="author" content="Ram Yadlapalli">
 <link rel="canonical" href="https://ramyadlapalli.github.io/writing/shared-agent-memory-part-2/">
 <meta property="og:type" content="article">
 <meta property="og:title" content="Building Shared Agent Memory: Self Hosting Hindsight Over MCP (Part 2)">
-<meta property="og:description" content="Deploying self hosted Hindsight with Docker and Cloudflare Tunnel to give Meta Muse and Grok Bot hybrid vector and temporal graph memory.">
+<meta property="og:description" content="I ran Hindsight on my Mac with Docker and a Cloudflare Tunnel so Meta Muse and Grok Bot can share memory. Documents still live in Git.">
 <meta property="og:url" content="https://ramyadlapalli.github.io/writing/shared-agent-memory-part-2/">
 <meta property="og:image" content="https://ramyadlapalli.github.io/writing/shared-agent-memory-part-2/cover.jpg">
 <meta name="twitter:card" content="summary_large_image">
@@ -67,23 +67,23 @@
   <h1>Building Shared Agent Memory: Self Hosting Hindsight Over MCP (Part 2)</h1>
   <p class="byline">Ram Yadlapalli · AI Systems and Workflow Engineering · December 2026</p>
 
-  <p class="cover"><img src="cover.jpg" width="1376" height="768" alt="Architecture diagram showing Docker on local Mac running Hindsight container and embedded pg0 Postgres, connected via Cloudflare Tunnel HTTPS URL to Meta Muse and Grok Bot in the cloud, alongside docs folder in Git"></p>
+  <p class="cover"><img src="cover.jpg" width="1376" height="768" alt="Architecture diagram showing Docker on a local Mac running a Hindsight container and embedded pg0 Postgres, connected by a Cloudflare Tunnel HTTPS URL to Meta Muse and Grok Bot in the cloud, with a docs folder in Git alongside"></p>
 
   <article>
 <h2 id="problem">Problem</h2>
-<p>In Part 1, I moved cross agent context out of Supermemory and into a private GitHub repository split into <code>memory/PROFILE.md</code>, <code>memory/HANDOFF.md</code>, and <code>docs/</code>. That setup costs zero dollars, keeps session startup around 1,000 tokens, and preserves full commit history for documents.</p>
-<p>As cross agent history grew across weeks of sessions, flat Markdown files hit three limits:</p>
+<p>In <a href="../shared-agent-memory/">Part 1</a>, I moved cross agent context out of Supermemory and into a private GitHub repository split into <code>memory/PROFILE.md</code>, <code>memory/HANDOFF.md</code>, and <code>docs/</code>. That setup costs nothing and starts each session with about 1,000 tokens. Documents keep their full Git history.</p>
+<p>After a few weeks of sessions, the Markdown files started to show their limits.</p>
 <ul>
-<li><strong>No semantic retrieval:</strong> Agents read entire files or rely on exact keyword matches instead of pulling facts by meaning.</li>
-<li><strong>Manual conflict cleanup:</strong> Replacing outdated decisions depends on prompt rules to delete stale lines. Without strict cleanup, files accumulate conflicting notes.</li>
-<li><strong>No relational reasoning:</strong> Flat text files do not connect entities across separate sessions or synthesize changing preferences automatically.</li>
+<li>Agents have to read whole files or search for exact words. They cannot look up a fact by meaning.</li>
+<li>Replacing an outdated decision depends on prompt rules that delete stale lines. If those rules are missed, the files collect conflicting notes.</li>
+<li>The files do not link people, decisions, and preferences across sessions on their own.</li>
 </ul>
-<figure class="fig"><img src="before-after.jpg" width="1376" height="768" loading="lazy" alt="Before and after comparison diagram contrasting pure Git Markdown storage on the left with hybrid Hindsight vector and temporal graph memory plus Git storage on the right"><figcaption>Before and after: flat Git Markdown storage versus hybrid Hindsight MCP and Git storage.</figcaption></figure>
+<figure class="fig"><img src="before-after.jpg" width="1376" height="768" loading="lazy" alt="Before and after comparison diagram. On the left, Markdown files and a docs folder in Git. On the right, Hindsight for memory with Git still holding the files."><figcaption>Before and after: Markdown files in Git, then Hindsight for memory with Git still holding the files.</figcaption></figure>
 <h2 id="exploration-and-solution">Exploration and Solution</h2>
 <ul>
-<li><strong>Phase 1 (Cloud VM Capacity Roadblock):</strong> I first tried provisioning an Always Free Ampere ARM virtual machine in Oracle Cloud so the MCP endpoint would run continuously. Free tier capacity across every US availability domain stayed exhausted, and upgrading the account entered a slow billing verification queue.</li>
-<li><strong>Phase 2 (Local Docker Plus Cloudflare Tunnel):</strong> Rather than waiting on cloud capacity quotas, I launched <strong>Hindsight</strong> (<code>vectorize-io/hindsight</code>) on my Mac in Docker with embedded PostgreSQL (<code>pg0</code>), local embeddings, and Gemini Flash for background fact extraction. Because Meta Muse and Grok Bot run in the cloud, they cannot reach <code>localhost</code> directly. I placed a <strong>Cloudflare Tunnel</strong> (<code>cloudflared</code>) in front of port <code>8888</code> to expose a public HTTPS MCP endpoint (<code>https://memory.example.com/mcp/shared-bank/</code>) without opening router ports.</li>
-<li><strong>Phase 3 (Hybrid Storage Split):</strong> I kept the private GitHub repository (<code>docs/</code>) for binary files, resumes, and generated artifacts while routing conversational memory, entity extraction, and temporal recall through Hindsight (<code>retain</code>, <code>recall</code>, and <code>reflect</code>).</li>
+<li>I first tried an Always Free Ampere ARM virtual machine in Oracle Cloud, so the MCP endpoint would stay up all the time. Free tier capacity in every US availability domain was already taken, and upgrading the account sat in a slow billing verification queue.</li>
+<li>I ran <strong>Hindsight</strong> (<code>vectorize-io/hindsight</code>) on my Mac in Docker instead, with embedded PostgreSQL (<code>pg0</code>), local embeddings, and Gemini Flash for background fact extraction. Meta Muse and Grok Bot run in the cloud, so they cannot reach <code>localhost</code>. I put a <strong>Cloudflare Tunnel</strong> (<code>cloudflared</code>) in front of port <code>8888</code> and gave them a public HTTPS MCP endpoint (<code>https://memory.example.com/mcp/shared-bank/</code>) without opening router ports.</li>
+<li>I kept the private GitHub repository for documents and generated files. Conversational memory now goes through Hindsight, using <code>retain</code>, <code>recall</code>, and <code>reflect</code>.</li>
 </ul>
   </article>
 
