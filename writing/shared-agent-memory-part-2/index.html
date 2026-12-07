@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Building Shared Agent Memory: Self Hosting Hindsight Over MCP (Part 2) | Ram Yadlapalli</title>
+<meta name="description" content="Deploying self hosted Hindsight with Docker and Cloudflare Tunnel to give Meta Muse and Grok Bot hybrid vector and temporal graph memory.">
+<meta name="author" content="Ram Yadlapalli">
+<link rel="canonical" href="https://ramyadlapalli.github.io/writing/shared-agent-memory-part-2/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Building Shared Agent Memory: Self Hosting Hindsight Over MCP (Part 2)">
+<meta property="og:description" content="Deploying self hosted Hindsight with Docker and Cloudflare Tunnel to give Meta Muse and Grok Bot hybrid vector and temporal graph memory.">
+<meta property="og:url" content="https://ramyadlapalli.github.io/writing/shared-agent-memory-part-2/">
+<meta name="color-scheme" content="light">
+<style>
+  :root{color-scheme:light;--bg:#fff;--ink:#111;--dim:#555;--faint:#595959;--line:#e5e5e5;--acc:#0645ad;--code:#f6f6f6;--diag:#fafafa}
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;font-size:17px;line-height:1.65}
+  .wrap{max-width:720px;margin:0 auto;padding:28px 20px 72px}
+  header.site{display:flex;justify-content:space-between;align-items:baseline;gap:8px 16px;padding-bottom:18px;border-bottom:1px solid var(--line);margin-bottom:36px;flex-wrap:wrap}
+  header.site .name{font-weight:700;font-size:17px;color:var(--ink);text-decoration:none}
+  header.site nav{display:flex;flex-wrap:wrap;gap:8px 14px;font-size:14.5px}
+  header.site nav a{color:var(--dim);text-decoration:none}
+  header.site nav a:hover{color:var(--ink)}
+  h1{font-size:34px;line-height:1.2;font-weight:800;letter-spacing:-.02em;margin-bottom:12px}
+  .byline{color:var(--dim);font-size:15px;margin-bottom:8px}
+  .lede{font-size:18px;color:var(--dim);margin-bottom:28px}
+  .toc{border:1px solid var(--line);border-radius:8px;padding:16px 20px;margin:0 0 36px;background:var(--diag)}
+  .toc p{font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);font-weight:700;margin-bottom:8px}
+  .toc ul{list-style:none}
+  .toc li{margin:4px 0;font-size:15.5px}
+  .toc a{color:var(--acc);text-decoration:none}
+  .toc a:hover{text-decoration:underline}
+  article h2{font-size:24px;font-weight:800;letter-spacing:-.01em;margin:38px 0 12px}
+  article h3{font-size:19px;font-weight:700;margin:28px 0 10px}
+  article p{margin-bottom:14px}
+  article ul,article ol{margin:0 0 14px 22px}
+  article li{margin-bottom:6px}
+  article a{color:var(--acc)}
+  article code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.88em;background:var(--code);padding:1px 5px;border-radius:4px}
+  article pre{background:var(--code);border:1px solid var(--line);border-radius:8px;padding:14px;overflow-x:auto;margin-bottom:16px}
+  article pre code{background:none;padding:0}
+  article table{border-collapse:collapse;width:100%;margin:0 0 18px;font-size:15.5px}
+  article th,article td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+  article th{background:var(--diag)}
+  .diagram{background:var(--diag);border:1px solid var(--line);border-radius:8px;padding:16px;margin:0 0 18px;overflow-x:auto;text-align:center}
+  .diagram pre.mermaid{background:none;border:none;padding:0;margin:0;font-size:14px;line-height:1.4;overflow-x:auto}
+  .diagram svg{max-width:none;height:auto}
+  figure.fig{margin:0 0 22px}
+  figure.fig img,.cover img{display:block;max-width:100%;height:auto;border-radius:8px;border:1px solid var(--line)}
+  .cover{margin:0 0 28px}
+  figcaption{color:var(--dim);font-size:14.5px;margin-top:8px;line-height:1.5}
+  footer.site{border-top:1px solid var(--line);margin-top:48px;padding-top:20px;color:var(--dim);font-size:15px}
+  footer.site a{color:var(--acc);text-decoration:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="site">
+    <a class="name" href="../../">Ram Yadlapalli</a>
+    <nav><a href="../../">Home</a></nav>
+  </header>
+
+  <h1>Building Shared Agent Memory: Self Hosting Hindsight Over MCP (Part 2)</h1>
+  <p class="byline">Ram Yadlapalli · AI Systems and Workflow Engineering · December 2026</p>
+
+  <article>
+<h2 id="problem">Problem</h2>
+<p>In Part 1, I moved cross agent context out of Supermemory and into a private GitHub repository split into <code>memory/PROFILE.md</code>, <code>memory/HANDOFF.md</code>, and <code>docs/</code>. That setup costs zero dollars, keeps session startup around 1,000 tokens, and preserves full commit history for documents.</p>
+<p>As cross agent history grew across weeks of sessions, flat Markdown files hit three limits:</p>
+<ul>
+<li><strong>No semantic retrieval:</strong> Agents read entire files or rely on exact keyword matches instead of pulling facts by meaning.</li>
+<li><strong>Manual conflict cleanup:</strong> Replacing outdated decisions depends on prompt rules to delete stale lines. Without strict cleanup, files accumulate conflicting notes.</li>
+<li><strong>No relational reasoning:</strong> Flat text files do not connect entities across separate sessions or synthesize changing preferences automatically.</li>
+</ul>
+<h2 id="exploration-and-solution">Exploration and Solution</h2>
+<ul>
+<li><strong>Phase 1 (Cloud VM Capacity Roadblock):</strong> I first tried provisioning an Always Free Ampere ARM virtual machine in Oracle Cloud so the MCP endpoint would run continuously. Free tier capacity across every US availability domain stayed exhausted, and upgrading the account entered a slow billing verification queue.</li>
+<li><strong>Phase 2 (Local Docker Plus Cloudflare Tunnel):</strong> Rather than waiting on cloud capacity quotas, I launched <strong>Hindsight</strong> (<code>vectorize-io/hindsight</code>) on my Mac in Docker with embedded PostgreSQL (<code>pg0</code>), local embeddings, and Gemini Flash for background fact extraction. Because Meta Muse and Grok Bot run in the cloud, they cannot reach <code>localhost</code> directly. I placed a <strong>Cloudflare Tunnel</strong> (<code>cloudflared</code>) in front of port <code>8888</code> to expose a public HTTPS MCP endpoint (<code>https://memory.example.com/mcp/shared-bank/</code>) without opening router ports.</li>
+<li><strong>Phase 3 (Hybrid Storage Split):</strong> I kept the private GitHub repository (<code>docs/</code>) for binary files, resumes, and generated artifacts while routing conversational memory, entity extraction, and temporal recall through Hindsight (<code>retain</code>, <code>recall</code>, and <code>reflect</code>).</li>
+</ul>
+<pre><code>docker run -d --name hindsight --restart unless-stopped \
+  -p 8888:8888 -p 9999:9999 \
+  -e HINDSIGHT_API_LLM_PROVIDER=gemini \
+  -e HINDSIGHT_API_LLM_API_KEY=YOUR_API_KEY \
+  -e HINDSIGHT_API_LLM_MODEL=gemini-2.5-flash \
+  -v $HOME/.hindsight-data:/home/hindsight/.pg0 \
+  ghcr.io/vectorize-io/hindsight:latest</code></pre>
+  </article>
+
+  <footer class="site">
+    <p><a href="../">Back to Writing</a></p>
+  </footer>
+</div>
+</body>
+</html>
