@@ -301,12 +301,6 @@
         <div><a href="writing/shared-agent-memory-part-2/">Building Shared Agent Memory (Part 2)</a>, Dec 2026</div>
         <div><a href="writing/shared-agent-memory/">Building Shared Agent Memory</a>, Dec 2026</div>
         <div><a href="mcp-server/">How We Built an MCP Server on Our Existing APIs</a>, Nov 2026</div>
-        <div><span class="prompt">&gt;</span>Draw a production-ready unicorn.</div>
-        <div class="step"><span class="dot">&#9679;</span>convening 19 subagents</div>
-        <div>Shipped a PNG. You'll ask for an SVG next.</div>
-        <div><span class="prompt">&gt;</span>What did we decide last Tuesday?</div>
-        <div class="step"><span class="dot">&#9679;</span>scrolling back through the context window</div>
-        <div>Gone after token 94,000. That's why he writes things down.</div>
         <div><span class="prompt">&gt;</span>cat AGENTS.md</div>
         <div><span class="prompt">&gt;</span>cat SKILLS.md</div>
         <div><span class="prompt">&gt;</span><span class="cursor" aria-hidden="true"></span></div>
@@ -562,18 +556,6 @@
     if (!(await step("searching writing/", my))) return;
     if (!(await writeArticles(my))) return;
     await sleep(180);
-    if (my !== gen) return;
-
-    if (!(await typePrompt("Draw a production-ready unicorn.", my))) return;
-    if (!(await step("convening 19 subagents", my))) return;
-    if (!(await answer("Shipped a PNG. You'll ask for an SVG next.", my))) return;
-    await sleep(150);
-    if (my !== gen) return;
-
-    if (!(await typePrompt("What did we decide last Tuesday?", my))) return;
-    if (!(await step("scrolling back through the context window", my))) return;
-    if (!(await answer("Gone after token 94,000. That's why he writes things down.", my))) return;
-    await sleep(150);
     if (my !== gen) return;
 
     if (!(await typePrompt("cat AGENTS.md", my))) return;
