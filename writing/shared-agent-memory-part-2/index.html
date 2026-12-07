@@ -11,6 +11,9 @@
 <meta property="og:title" content="Building Shared Agent Memory: Self Hosting Hindsight Over MCP (Part 2)">
 <meta property="og:description" content="Deploying self hosted Hindsight with Docker and Cloudflare Tunnel to give Meta Muse and Grok Bot hybrid vector and temporal graph memory.">
 <meta property="og:url" content="https://ramyadlapalli.github.io/writing/shared-agent-memory-part-2/">
+<meta property="og:image" content="https://ramyadlapalli.github.io/writing/shared-agent-memory-part-2/cover.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://ramyadlapalli.github.io/writing/shared-agent-memory-part-2/cover.jpg">
 <meta name="color-scheme" content="light">
 <style>
   :root{color-scheme:light;--bg:#fff;--ink:#111;--dim:#555;--faint:#595959;--line:#e5e5e5;--acc:#0645ad;--code:#f6f6f6;--diag:#fafafa}
@@ -64,6 +67,8 @@
   <h1>Building Shared Agent Memory: Self Hosting Hindsight Over MCP (Part 2)</h1>
   <p class="byline">Ram Yadlapalli · AI Systems and Workflow Engineering · December 2026</p>
 
+  <p class="cover"><img src="cover.jpg" width="1376" height="768" alt="Architecture diagram showing Docker on local Mac running Hindsight container and embedded pg0 Postgres, connected via Cloudflare Tunnel HTTPS URL to Meta Muse and Grok Bot in the cloud, alongside docs folder in Git"></p>
+
   <article>
 <h2 id="problem">Problem</h2>
 <p>In Part 1, I moved cross agent context out of Supermemory and into a private GitHub repository split into <code>memory/PROFILE.md</code>, <code>memory/HANDOFF.md</code>, and <code>docs/</code>. That setup costs zero dollars, keeps session startup around 1,000 tokens, and preserves full commit history for documents.</p>
@@ -73,19 +78,13 @@
 <li><strong>Manual conflict cleanup:</strong> Replacing outdated decisions depends on prompt rules to delete stale lines. Without strict cleanup, files accumulate conflicting notes.</li>
 <li><strong>No relational reasoning:</strong> Flat text files do not connect entities across separate sessions or synthesize changing preferences automatically.</li>
 </ul>
+<figure class="fig"><img src="before-after.jpg" width="1376" height="768" loading="lazy" alt="Before and after comparison diagram contrasting pure Git Markdown storage on the left with hybrid Hindsight vector and temporal graph memory plus Git storage on the right"><figcaption>Before and after: flat Git Markdown storage versus hybrid Hindsight MCP and Git storage.</figcaption></figure>
 <h2 id="exploration-and-solution">Exploration and Solution</h2>
 <ul>
 <li><strong>Phase 1 (Cloud VM Capacity Roadblock):</strong> I first tried provisioning an Always Free Ampere ARM virtual machine in Oracle Cloud so the MCP endpoint would run continuously. Free tier capacity across every US availability domain stayed exhausted, and upgrading the account entered a slow billing verification queue.</li>
 <li><strong>Phase 2 (Local Docker Plus Cloudflare Tunnel):</strong> Rather than waiting on cloud capacity quotas, I launched <strong>Hindsight</strong> (<code>vectorize-io/hindsight</code>) on my Mac in Docker with embedded PostgreSQL (<code>pg0</code>), local embeddings, and Gemini Flash for background fact extraction. Because Meta Muse and Grok Bot run in the cloud, they cannot reach <code>localhost</code> directly. I placed a <strong>Cloudflare Tunnel</strong> (<code>cloudflared</code>) in front of port <code>8888</code> to expose a public HTTPS MCP endpoint (<code>https://memory.example.com/mcp/shared-bank/</code>) without opening router ports.</li>
 <li><strong>Phase 3 (Hybrid Storage Split):</strong> I kept the private GitHub repository (<code>docs/</code>) for binary files, resumes, and generated artifacts while routing conversational memory, entity extraction, and temporal recall through Hindsight (<code>retain</code>, <code>recall</code>, and <code>reflect</code>).</li>
 </ul>
-<pre><code>docker run -d --name hindsight --restart unless-stopped \
-  -p 8888:8888 -p 9999:9999 \
-  -e HINDSIGHT_API_LLM_PROVIDER=gemini \
-  -e HINDSIGHT_API_LLM_API_KEY=YOUR_API_KEY \
-  -e HINDSIGHT_API_LLM_MODEL=gemini-2.5-flash \
-  -v $HOME/.hindsight-data:/home/hindsight/.pg0 \
-  ghcr.io/vectorize-io/hindsight:latest</code></pre>
   </article>
 
   <footer class="site">
