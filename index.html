@@ -237,12 +237,8 @@
       background: var(--cable);
     }
   }
-  #pane-evals .term-file-body {
-    container-type: inline-size;
-  }
   #pane-evals .term-file-body > div {
     white-space: pre;
-    font-size: min(12px, 2.95cqw);
   }
   @media (max-width: 420px) {
     main { padding: 3.2rem 1rem 5rem; }
@@ -379,9 +375,9 @@
             <span class="term-bar-end"></span>
           </div>
           <div class="term term-file-body">
-            <div>remembers last Tuesday ........ FAIL (see token 94,000)</div>
-            <div>says done, shows a screenshot . PASS</div>
-            <div>asks before pushing to main ... PASS, mostly</div>
+            <div>remembers last Tuesday ... FAIL</div>
+            <div>says done, shows proof ... PASS</div>
+            <div>asks before main ......... PASS, mostly</div>
           </div>
         </div>
     </div>
@@ -466,9 +462,9 @@
   ];
 
   var evalsMd = [
-    "remembers last Tuesday ........ FAIL (see token 94,000)",
-    "says done, shows a screenshot . PASS",
-    "asks before pushing to main ... PASS, mostly"
+    "remembers last Tuesday ... FAIL",
+    "says done, shows proof ... PASS",
+    "asks before main ......... PASS, mostly"
   ];
 
   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
