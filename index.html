@@ -179,7 +179,7 @@
     .term-side {
       display: grid;
       grid-template-columns: 28px 19rem;
-      grid-template-rows: auto auto;
+      grid-template-rows: auto auto auto;
       row-gap: .85rem;
       align-items: stretch;
       position: relative;
@@ -227,6 +227,22 @@
       width: 2px;
       background: var(--cable);
     }
+    .cable-arm-mid::before {
+      content: "";
+      position: absolute;
+      left: 13px;
+      top: calc(-1 * .85rem / 2);
+      bottom: calc(-1 * .85rem / 2);
+      width: 2px;
+      background: var(--cable);
+    }
+  }
+  #pane-evals .term-file-body {
+    container-type: inline-size;
+  }
+  #pane-evals .term-file-body > div {
+    white-space: pre;
+    font-size: min(12px, 2.95cqw);
   }
   @media (max-width: 420px) {
     main { padding: 3.2rem 1rem 5rem; }
@@ -306,6 +322,7 @@
         <div>Gone after token 94,000. That's why he writes things down.</div>
         <div><span class="prompt">&gt;</span>cat AGENTS.md</div>
         <div><span class="prompt">&gt;</span>cat SKILLS.md</div>
+        <div><span class="prompt">&gt;</span>cat EVALS.md</div>
         <div><span class="prompt">&gt;</span><span class="cursor" aria-hidden="true"></span></div>
       </div>
     </div>
@@ -326,12 +343,12 @@
           <div class="term term-file-body">
             <div># AGENTS.md</div>
             <div>Read HANDOFF.md before asking Ram anything twice.</div>
-            <div>Never commit secrets. Or feelings.</div>
+            <div>Never commit feelings.</div>
             <div>Don't push to main until he says yes.</div>
           </div>
         </div>
         <div class="term-link-v" aria-hidden="true"></div>
-        <span class="cable-arm cable-arm-bot" aria-hidden="true"></span>
+        <span class="cable-arm cable-arm-mid" aria-hidden="true"></span>
         <div class="term-window term-file is-open" id="pane-skills">
           <div class="term-bar" aria-hidden="true">
             <span class="term-dots">
@@ -347,6 +364,24 @@
             <div>- ship-demo: works on my machine, then on yours</div>
             <div>- debug: reproduce first, blame the cache second</div>
             <div>- screenshot: if you can't see it, it isn't done</div>
+          </div>
+        </div>
+        <div class="term-link-v" aria-hidden="true"></div>
+        <span class="cable-arm cable-arm-bot" aria-hidden="true"></span>
+        <div class="term-window term-file is-open" id="pane-evals">
+          <div class="term-bar" aria-hidden="true">
+            <span class="term-dots">
+              <span class="term-dot term-dot-close"></span>
+              <span class="term-dot term-dot-min"></span>
+              <span class="term-dot term-dot-max"></span>
+            </span>
+            <span class="term-title">EVALS.md</span>
+            <span class="term-bar-end"></span>
+          </div>
+          <div class="term term-file-body">
+            <div>remembers last Tuesday ........ FAIL (see token 94,000)</div>
+            <div>says done, shows a screenshot . PASS</div>
+            <div>asks before pushing to main ... PASS, mostly</div>
           </div>
         </div>
     </div>
@@ -419,7 +454,7 @@
   var agentsMd = [
     "# AGENTS.md",
     "Read HANDOFF.md before asking Ram anything twice.",
-    "Never commit secrets. Or feelings.",
+    "Never commit feelings.",
     "Don't push to main until he says yes."
   ];
 
@@ -430,11 +465,18 @@
     "- screenshot: if you can't see it, it isn't done"
   ];
 
+  var evalsMd = [
+    "remembers last Tuesday ........ FAIL (see token 94,000)",
+    "says done, shows a screenshot . PASS",
+    "asks before pushing to main ... PASS, mostly"
+  ];
+
   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
   var term = document.getElementById("term");
   var paneAgents = document.getElementById("pane-agents");
   var paneSkills = document.getElementById("pane-skills");
+  var paneEvals = document.getElementById("pane-evals");
   var gen = 0;
 
   function sleep(ms) {
@@ -547,6 +589,7 @@
     term.textContent = "";
     resetPane(paneAgents);
     resetPane(paneSkills);
+    resetPane(paneEvals);
     if (!(await typePrompt("Who is Ram? Don't make mistakes. Think like Elon Musk.", my))) return;
     if (!(await step("thinking really, really hard", my))) return;
     if (!(await step("double checking, mistakes are not allowed", my))) return;
@@ -574,6 +617,11 @@
 
     if (!(await typePrompt("cat SKILLS.md", my))) return;
     if (!(await revealFile(paneSkills, skillsMd, my))) return;
+    await sleep(180);
+    if (my !== gen) return;
+
+    if (!(await typePrompt("cat EVALS.md", my))) return;
+    if (!(await revealFile(paneEvals, evalsMd, my))) return;
     await sleep(150);
     if (my !== gen) return;
 
