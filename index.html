@@ -147,6 +147,7 @@
     min-width: 0;
   }
   .cable-arm { display: none; }
+  .term-sides { display: contents; }
   .term-link-v {
     display: block;
     width: 2px;
@@ -168,73 +169,94 @@
   .term-file:not(.is-open) {
     opacity: .38;
   }
-  @media (min-width: 1120px) {
+  @media (min-width: 1220px) {
     .term-cluster {
       display: grid;
-      grid-template-columns: minmax(0, 1fr) auto;
+      grid-template-columns: auto minmax(0, 1fr) auto;
       align-items: center;
-      width: calc(100% + 28px + 19rem);
-      margin-right: calc(-28px - 19rem);
+      width: calc(100% + 2 * (28px + 19rem));
+      margin-left: calc(-1 * (28px + 19rem));
+      margin-right: calc(-1 * (28px + 19rem));
     }
+    .term-sides { display: contents; }
     .term-side {
       display: grid;
-      grid-template-columns: 28px 19rem;
       grid-template-rows: auto auto auto;
       row-gap: .85rem;
       align-items: stretch;
       position: relative;
+    }
+    .term-side-right {
+      grid-column: 3;
+      grid-row: 1;
+      grid-template-columns: 28px 19rem;
+    }
+    .term-side-left {
+      grid-column: 1;
+      grid-row: 1;
+      grid-template-columns: 19rem 28px;
+    }
+    .term-main {
+      grid-column: 2;
+      grid-row: 1;
     }
     .term-link-v { display: none; }
     .cable-arm {
       display: block;
       position: relative;
     }
+    .term-side-right .term-file { grid-column: 2; }
+    .term-side-right .cable-arm { grid-column: 1; }
+    .term-side-left .term-file { grid-column: 1; }
+    .term-side-left .cable-arm { grid-column: 2; }
+    .cable-arm-top { grid-row: 1; }
+    .cable-arm-mid { grid-row: 2; }
+    .cable-arm-bot { grid-row: 3; }
+    #pane-memory, #pane-agents { grid-row: 1; }
+    #pane-guardrails, #pane-skills { grid-row: 2; }
+    #pane-tools, #pane-evals { grid-row: 3; }
     .term-side::before {
       content: "";
       position: absolute;
-      left: 0;
       top: 50%;
       width: 15px;
       height: 2px;
       margin-top: -1px;
       background: var(--cable);
     }
+    .term-side-right::before { left: 0; }
+    .term-side-left::before { right: 0; }
     .cable-arm::after {
       content: "";
       position: absolute;
-      left: 13px;
-      right: 0;
       top: 50%;
       height: 2px;
       margin-top: -1px;
       background: var(--cable);
     }
-    .cable-arm-top::before {
-      content: "";
-      position: absolute;
-      left: 13px;
-      top: 50%;
-      bottom: calc(-1 * .85rem / 2);
-      width: 2px;
-      background: var(--cable);
-    }
+    .term-side-right .cable-arm::after { left: 13px; right: 0; }
+    .term-side-left .cable-arm::after { left: 0; right: 13px; }
+    .cable-arm-top::before,
+    .cable-arm-mid::before,
     .cable-arm-bot::before {
       content: "";
       position: absolute;
-      left: 13px;
-      top: calc(-1 * .85rem / 2);
-      height: calc(50% + .85rem / 2);
       width: 2px;
       background: var(--cable);
     }
+    .term-side-right .cable-arm::before { left: 13px; }
+    .term-side-left .cable-arm::before { right: 13px; }
+    .cable-arm-top::before {
+      top: 50%;
+      bottom: calc(-1 * .85rem / 2);
+    }
+    .cable-arm-bot::before {
+      top: calc(-1 * .85rem / 2);
+      height: calc(50% + .85rem / 2);
+    }
     .cable-arm-mid::before {
-      content: "";
-      position: absolute;
-      left: 13px;
       top: calc(-1 * .85rem / 2);
       bottom: calc(-1 * .85rem / 2);
-      width: 2px;
-      background: var(--cable);
     }
   }
   #pane-evals .term-file-body > div {
@@ -316,14 +338,72 @@
         <div><span class="prompt">&gt;</span>What did we decide last Tuesday?</div>
         <div class="step"><span class="dot">&#9679;</span>scrolling back through the context window</div>
         <div>Gone after token 94,000. That's why he writes things down.</div>
-        <div><span class="prompt">&gt;</span>cat AGENTS.md</div>
-        <div><span class="prompt">&gt;</span>cat SKILLS.md</div>
-        <div><span class="prompt">&gt;</span>cat EVALS.md</div>
+        <div><span class="prompt">&gt;</span>cat harness/*.md</div>
         <div><span class="prompt">&gt;</span><span class="cursor" aria-hidden="true"></span></div>
       </div>
     </div>
 
-    <div class="term-side">
+    <div class="term-sides">
+    <div class="term-side term-side-left">
+        <div class="term-link-v" aria-hidden="true"></div>
+        <span class="cable-arm cable-arm-top" aria-hidden="true"></span>
+        <div class="term-window term-file is-open" id="pane-memory">
+          <div class="term-bar" aria-hidden="true">
+            <span class="term-dots">
+              <span class="term-dot term-dot-close"></span>
+              <span class="term-dot term-dot-min"></span>
+              <span class="term-dot term-dot-max"></span>
+            </span>
+            <span class="term-title">MEMORY.md</span>
+            <span class="term-bar-end"></span>
+          </div>
+          <div class="term term-file-body">
+            <div># MEMORY.md</div>
+            <div>200k context window. Forgets your name at 12k.</div>
+            <div>Compaction kept the emojis, dropped the port number.</div>
+            <div>Remembers a typo from March, forgot today's goal.</div>
+          </div>
+        </div>
+        <div class="term-link-v" aria-hidden="true"></div>
+        <span class="cable-arm cable-arm-mid" aria-hidden="true"></span>
+        <div class="term-window term-file is-open" id="pane-guardrails">
+          <div class="term-bar" aria-hidden="true">
+            <span class="term-dots">
+              <span class="term-dot term-dot-close"></span>
+              <span class="term-dot term-dot-min"></span>
+              <span class="term-dot term-dot-max"></span>
+            </span>
+            <span class="term-title">GUARDRAILS.md</span>
+            <span class="term-bar-end"></span>
+          </div>
+          <div class="term term-file-body">
+            <div># GUARDRAILS.md</div>
+            <div>Do not reply-all to &quot;be proactive.&quot;</div>
+            <div>&quot;Quick cleanup&quot; is not permission for rm -rf.</div>
+            <div>Confidence is not sudo.</div>
+          </div>
+        </div>
+        <div class="term-link-v" aria-hidden="true"></div>
+        <span class="cable-arm cable-arm-bot" aria-hidden="true"></span>
+        <div class="term-window term-file is-open" id="pane-tools">
+          <div class="term-bar" aria-hidden="true">
+            <span class="term-dots">
+              <span class="term-dot term-dot-close"></span>
+              <span class="term-dot term-dot-min"></span>
+              <span class="term-dot term-dot-max"></span>
+            </span>
+            <span class="term-title">TOOLS.md</span>
+            <span class="term-bar-end"></span>
+          </div>
+          <div class="term term-file-body">
+            <div># TOOLS.md</div>
+            <div>- mcp: 40 tools loaded, still tries to curl it</div>
+            <div>- browser: solves 4 captchas, clicks Back</div>
+            <div>- shell: failed twice, added --force</div>
+          </div>
+        </div>
+    </div>
+    <div class="term-side term-side-right">
         <div class="term-link-v" aria-hidden="true"></div>
         <span class="cable-arm cable-arm-top" aria-hidden="true"></span>
         <div class="term-window term-file is-open" id="pane-agents">
@@ -380,6 +460,7 @@
             <div>asks before main ......... PASS, mostly</div>
           </div>
         </div>
+    </div>
     </div>
   </div>
 
@@ -461,6 +542,27 @@
     "- screenshot: if you can't see it, it isn't done"
   ];
 
+  var memoryMd = [
+    "# MEMORY.md",
+    "200k context window. Forgets your name at 12k.",
+    "Compaction kept the emojis, dropped the port number.",
+    "Remembers a typo from March, forgot today's goal."
+  ];
+
+  var guardrailsMd = [
+    "# GUARDRAILS.md",
+    "Do not reply-all to \"be proactive.\"",
+    "\"Quick cleanup\" is not permission for rm -rf.",
+    "Confidence is not sudo."
+  ];
+
+  var toolsMd = [
+    "# TOOLS.md",
+    "- mcp: 40 tools loaded, still tries to curl it",
+    "- browser: solves 4 captchas, clicks Back",
+    "- shell: failed twice, added --force"
+  ];
+
   var evalsMd = [
     "remembers last Tuesday ... FAIL",
     "says done, shows proof ... PASS",
@@ -473,6 +575,9 @@
   var paneAgents = document.getElementById("pane-agents");
   var paneSkills = document.getElementById("pane-skills");
   var paneEvals = document.getElementById("pane-evals");
+  var paneMemory = document.getElementById("pane-memory");
+  var paneGuardrails = document.getElementById("pane-guardrails");
+  var paneTools = document.getElementById("pane-tools");
   var gen = 0;
 
   function sleep(ms) {
@@ -552,7 +657,7 @@
     pane.querySelector(".term-file-body").textContent = "";
   }
 
-  async function revealFile(pane, lines, my) {
+  async function revealFile(pane, lines, my, lineMs) {
     var body = pane.querySelector(".term-file-body");
     body.textContent = "";
     pane.classList.add("is-open");
@@ -561,7 +666,24 @@
       var line = document.createElement("div");
       line.textContent = lines[i];
       body.appendChild(line);
-      await sleep(70);
+      await sleep(lineMs || 70);
+    }
+    return true;
+  }
+
+  async function revealHarness(my) {
+    var files = [
+      [paneMemory, memoryMd],
+      [paneAgents, agentsMd],
+      [paneGuardrails, guardrailsMd],
+      [paneSkills, skillsMd],
+      [paneTools, toolsMd],
+      [paneEvals, evalsMd]
+    ];
+    for (var i = 0; i < files.length; i++) {
+      if (!(await revealFile(files[i][0], files[i][1], my, 40))) return false;
+      await sleep(60);
+      if (my !== gen) return false;
     }
     return true;
   }
@@ -586,6 +708,9 @@
     resetPane(paneAgents);
     resetPane(paneSkills);
     resetPane(paneEvals);
+    resetPane(paneMemory);
+    resetPane(paneGuardrails);
+    resetPane(paneTools);
     if (!(await typePrompt("Who is Ram? Don't make mistakes. Think like Elon Musk.", my))) return;
     if (!(await step("thinking really, really hard", my))) return;
     if (!(await step("double checking, mistakes are not allowed", my))) return;
@@ -606,19 +731,9 @@
     await sleep(150);
     if (my !== gen) return;
 
-    if (!(await typePrompt("cat AGENTS.md", my))) return;
-    if (!(await revealFile(paneAgents, agentsMd, my))) return;
-    await sleep(180);
-    if (my !== gen) return;
-
-    if (!(await typePrompt("cat SKILLS.md", my))) return;
-    if (!(await revealFile(paneSkills, skillsMd, my))) return;
-    await sleep(180);
-    if (my !== gen) return;
-
-    if (!(await typePrompt("cat EVALS.md", my))) return;
-    if (!(await revealFile(paneEvals, evalsMd, my))) return;
-    await sleep(150);
+    if (!(await typePrompt("cat harness/*.md", my))) return;
+    if (!(await revealHarness(my))) return;
+    await sleep(120);
     if (my !== gen) return;
 
     promptLine();
