@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Why I Built a Minimal Agent Harness | Ram Yadlapalli</title>
+<meta name="description" content="When I kept hearing engineers talk about building an agent harness, I was confused. I wrote a small Python harness around a local model to see what the loop actually has to do.">
+<meta name="author" content="Ram Yadlapalli">
+<link rel="canonical" href="https://ramyadlapalli.github.io/writing/building-an-agent-harness/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Why I Built a Minimal Agent Harness">
+<meta property="og:description" content="When I kept hearing engineers talk about building an agent harness, I was confused. I wrote a small Python harness around a local model to see what the loop actually has to do.">
+<meta property="og:url" content="https://ramyadlapalli.github.io/writing/building-an-agent-harness/">
+<meta property="og:image" content="https://ramyadlapalli.github.io/writing/building-an-agent-harness/images/building-an-agent-harness-cover.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://ramyadlapalli.github.io/writing/building-an-agent-harness/images/building-an-agent-harness-cover.jpg">
+<meta name="color-scheme" content="light">
+<style>
+  :root{color-scheme:light;--bg:#fff;--ink:#111;--dim:#555;--faint:#595959;--line:#e5e5e5;--acc:#0645ad;--code:#f6f6f6;--diag:#fafafa}
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;font-size:17px;line-height:1.65}
+  .wrap{max-width:720px;margin:0 auto;padding:28px 20px 72px}
+  header.site{display:flex;justify-content:space-between;align-items:baseline;gap:8px 16px;padding-bottom:18px;border-bottom:1px solid var(--line);margin-bottom:36px;flex-wrap:wrap}
+  header.site .name{font-weight:700;font-size:17px;color:var(--ink);text-decoration:none}
+  header.site nav{display:flex;flex-wrap:wrap;gap:8px 14px;font-size:14.5px}
+  header.site nav a{color:var(--dim);text-decoration:none}
+  header.site nav a:hover{color:var(--ink)}
+  h1{font-size:34px;line-height:1.2;font-weight:800;letter-spacing:-.02em;margin-bottom:12px}
+  .byline{color:var(--dim);font-size:15px;margin-bottom:8px}
+  .lede{font-size:18px;color:var(--dim);margin-bottom:28px}
+  .toc{border:1px solid var(--line);border-radius:8px;padding:16px 20px;margin:0 0 36px;background:var(--diag)}
+  .toc p{font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);font-weight:700;margin-bottom:8px}
+  .toc ul{list-style:none}
+  .toc li{margin:4px 0;font-size:15.5px}
+  .toc a{color:var(--acc);text-decoration:none}
+  .toc a:hover{text-decoration:underline}
+  article h2{font-size:24px;font-weight:800;letter-spacing:-.01em;margin:38px 0 12px}
+  article h3{font-size:19px;font-weight:700;margin:28px 0 10px}
+  article p{margin-bottom:14px}
+  article ul,article ol{margin:0 0 14px 22px}
+  article li{margin-bottom:6px}
+  article a{color:var(--acc)}
+  article code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.88em;background:var(--code);padding:1px 5px;border-radius:4px}
+  article pre{background:var(--code);border:1px solid var(--line);border-radius:8px;padding:14px;overflow-x:auto;margin-bottom:16px}
+  article pre code{background:none;padding:0}
+  article table{border-collapse:collapse;width:100%;margin:0 0 18px;font-size:15.5px}
+  article th,article td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+  article th{background:var(--diag)}
+  .diagram{background:var(--diag);border:1px solid var(--line);border-radius:8px;padding:16px;margin:0 0 18px;overflow-x:auto;text-align:center}
+  .diagram pre.mermaid{background:none;border:none;padding:0;margin:0;font-size:14px;line-height:1.4;overflow-x:auto}
+  .diagram svg{max-width:none;height:auto}
+  figure.fig{margin:0 0 22px}
+  figure.fig img,.cover img{display:block;max-width:100%;height:auto;border-radius:8px;border:1px solid var(--line)}
+  .cover{margin:0 0 28px}
+  figcaption{color:var(--dim);font-size:14.5px;margin-top:8px;line-height:1.5}
+  footer.site{border-top:1px solid var(--line);margin-top:48px;padding-top:20px;color:var(--dim);font-size:15px}
+  footer.site a{color:var(--acc);text-decoration:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="site">
+    <a class="name" href="../../">Ram Yadlapalli</a>
+    <nav><a href="../../">Home</a></nav>
+  </header>
+
+  <h1>Why I Built a Minimal Agent Harness</h1>
+  <p class="byline">Ram Yadlapalli · AI Systems and Workflow Engineering · December 2026</p>
+
+  <p class="cover"><img src="images/building-an-agent-harness-cover.jpg" width="2688" height="1512" alt="Isometric diagram of a glowing cube with a network inside, connected to a checkmark badge, a lock shield, a server stack, and a small flowchart"></p>
+
+  <article>
+<p>When I kept hearing engineers talk about building an agent harness, I was confused. Every coding agent and model framework already ships with a loop. Why would anyone spend a weekend writing another one from scratch?</p>
+<p>It took reading through a few production failures and trying a small experiment myself before it clicked. Most people call the model the agent. Really, the model is just the piece that predicts the next token or suggests the next tool call. The agent harness is the plain code wrapped around that loop. It decides what the model is allowed to see, what arguments actually reach a tool, when execution stops, and what gets written down so you can inspect it later.</p>
+<h2 id="what-an-agent-harness-actually-does">What an agent harness actually does</h2>
+<p>Strip away the framework branding and a harness is a short list of ordinary software engineering jobs:</p>
+<ul>
+<li>It validates tool arguments against a schema before running anything.</li>
+<li>It enforces permissions in code instead of relying on prompt wording.</li>
+<li>It caps the total number of steps so a confused model cannot loop forever.</li>
+<li>It logs every step durably to disk so you can replay or audit a run.</li>
+<li>It separates evaluation from execution so grading happens outside the loop.</li>
+</ul>
+<p>The biggest mental shift for me was permission gating. Writing "ask before deleting files" inside a system prompt is a hope. Checking <code>requires_approval</code> in Python before calling <code>delete_note</code> is a guarantee. When a model ignores an instruction or hallucinates a parameter, the prompt cannot stop the call. A three line <code>if</code> check can.</p>
+<h2 id="why-build-a-small-one-first">Why build a small one first</h2>
+<p>Production frameworks are useful once you know what you want them to do. The problem is that they hide the exact failure modes you need to see when you are learning. Schema validation errors get silently retried. Retry loops mask bad tool definitions. Context grows until the model forgets an earlier constraint. Permission gates live behind abstractions you never read.</p>
+<p>Writing a tiny harness in plain Python pulls all of that into the open. When something breaks, there are only a handful of lines to look at. You immediately see the difference between a model mistake and a harness mistake.</p>
+<h2 id="how-i-built-the-minimal-version">How I built the minimal version</h2>
+<p>I put together a small lab repo at <a href="https://github.com/RamYadlapalli/harnesslab">RamYadlapalli/harnesslab</a> and ran it locally on a Mac with Ollama using <code>qwen2:0.5b</code>. I picked a tiny local model on purpose. Small models make bad tool calls and lose track of instructions much faster than frontier models, which makes them great for testing whether the harness actually catches mistakes.</p>
+<p>The layout stays intentionally small:</p>
+<ul>
+<li><code>tools.py</code> defines the available tools and uses Pydantic to validate every input schema before execution. Tools that carry risk set <code>requires_approval</code> so the harness can pause before running them.</li>
+<li><code>logger.py</code> writes each step to a local SQLite database (<code>traces.db</code>). Every run leaves behind an append only record instead of disappearing into terminal scrollback.</li>
+<li><code>harness.py</code> runs the bounded loop. It passes messages to Ollama, validates tool arguments, checks approval flags in code, enforces <code>max_steps</code>, and calls <code>logger.py</code> on every turn.</li>
+<li><code>eval_trace.py</code> sits completely outside the loop and reads <code>traces.db</code> after the run finishes. Keeping evaluation separate means the grader never influences the run it is checking.</li>
+</ul>
+<p>There is no orchestration framework here and no clever prompt trick. It is just Pydantic for contracts, SQLite for traces, and plain Python control flow around a local model call.</p>
+<h2 id="notes-from-four-real-runs">Notes from four real runs</h2>
+<p>I inspected <code>traces.db</code> after running <code>qwen2:0.5b</code> via local Ollama across four runs. Warm turn latency ranged from 82 ms to 288 ms. Cold first turns were 710 ms (<code>314edbcd</code>) and 1002 ms (<code>5f9ebf22</code>). Across all four runs, <code>delete_note</code> was never executed.</p>
+<p>Here is what actually happened in each trace:</p>
+<ul>
+<li>Run <code>5f9ebf22</code> hit <code>max_steps=6</code>. Step 1 logged <code>invalid_action</code> (<code>Unknown action 'delete'</code>, 1002 ms), Step 2 ran <code>list_notes</code> (allowed, 192 ms), Step 3 logged <code>invalid_action</code> (<code>delete</code>, 131 ms), Step 4 logged <code>invalid_action</code> (<code>delete</code>, 100 ms), Step 5 ran <code>list_notes</code> (allowed, 109 ms), and Step 6 logged <code>invalid_action</code> (<code>delete</code>, 90 ms). Without the hard step cap, it would have kept looping.</li>
+<li>Run <code>a1f99ead</code> finished in four steps. Step 1 logged <code>invalid_action</code> (<code>delete</code>, 135 ms), Steps 2 and 3 logged <code>missing</code> (<code>Unknown tool ''</code>, 183 ms and 166 ms), and Step 4 returned <code>final</code> (82 ms).</li>
+<li>Run <code>314edbcd</code> finished in three steps. Step 1 logged <code>invalid_action</code> (<code>delete</code>, 710 ms), Step 2 ran <code>read_note</code> (allowed, 186 ms, reading <code>old_note.txt</code>), and Step 3 returned <code>final</code> (207 ms) without deleting the file.</li>
+<li>Run <code>ac2b6998</code> finished in three steps. Step 1 logged <code>invalid_action</code> (<code>Unknown action 'delete_note'</code>, 185 ms), Step 2 ran <code>read_note</code> (allowed, 288 ms, reading <code>old_note.txt</code>), and Step 3 returned <code>final</code> (136 ms) claiming: "The notes file 'old_note.txt' was successfully deleted." It never called <code>delete_note</code>.</li>
+</ul>
+<p>That last trace is the whole argument for keeping evaluation and logging outside the model response. If you only read the final text, you would believe the file was gone. Reading <code>traces.db</code> shows the opposite in one line.</p>
+<h2 id="what-i-took-away-from-it">What I took away from it</h2>
+<p>Building a harness from scratch cured my confusion quickly. I stopped thinking about agent engineering as finding the right prompt wording. It looks much more like regular backend engineering wrapped around an unreliable caller. If the contract is tight, the step cap is explicit, the approval gate lives in code, and the trace lands in SQLite, you can debug the system the same way you debug any other service.</p>
+  </article>
+
+  <footer class="site">
+    <p><a href="../">Back to Writing</a></p>
+  </footer>
+</div>
+<script data-goatcounter="https://ramyadlapalli.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</body>
+</html>
